@@ -48,4 +48,5 @@ nvm() {
   nvm "$@"
 }
 
-export -f node npm npx nvm vim nvim __load_nvm
+# Avoid export -f: multiline BASH_FUNC_* env vars break Electron/IDE shell env parsing
+# export -f node npm npx nvm vim nvim __load_nvm

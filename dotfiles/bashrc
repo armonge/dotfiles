@@ -72,8 +72,8 @@ export PYGMENTIZE_STYLE='nord'
 
 # VIM
 export NVIM_TUI_ENABLE_TRUE_COLOR=1
-export VISUAL="vim -u ~/.config/nvim/editor.lua"
-export EDITOR="vim -u ~/.config/nvim/editor.lua"
+export VISUAL="nvim -u ~/.config/nvim/editor.lua"
+export EDITOR="nvim -u ~/.config/nvim/editor.lua"
 
 # GO
 if [ -f "$HOME/.gvm/scripts/gvm" ]; then
