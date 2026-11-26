@@ -15,6 +15,10 @@ repos:
         args: ['--fix=lf']
       - id: check-symlinks
       - id: destroyed-symlinks
+      - id: check-json
+      - id: check-toml
+      - id: check-executables-have-shebangs
+        exclude: '^dotfiles/local/bin/dsq$'  # Git LFS binary
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1
@@ -53,3 +57,16 @@ repos:
         entry: bash -c 'gitleaks git --redact --no-banner --log-opts="$PRE_COMMIT_FROM_REF..$PRE_COMMIT_TO_REF" .'
         pass_filenames: false
         always_run: true
+
+  - repo: https://github.com/scop/pre-commit-shfmt
+    rev: v3.14.1-1
+    hooks:
+      - id: shfmt
+        exclude: '^dotdrop/'
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
