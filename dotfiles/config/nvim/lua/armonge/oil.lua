@@ -1,6 +1,7 @@
+---@type LazySpec
 return {
 	{
-		"barrettruth/canola.nvim",
+		"https://forge.barrettruth.com/barrettruth/canola.nvim",
 		lazy = true,
 		cmd = { "Oil" },
 		-- Optional dependencies

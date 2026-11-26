@@ -73,6 +73,7 @@ local servers = {
 	-- },
 }
 
+---@type LazySpec
 return {
 	{
 		"stevearc/conform.nvim",
@@ -86,7 +87,7 @@ return {
 				typescriptreact = { "biome" },
 				lua = { "stylua" },
 				htmldjango = { "djlint" },
-				python = { "ruff_format" },
+				python = { "ruff_format", "ruff_fix", "ruff_organize_imports" },
 				sql = { "sqruff" },
 				terraform = { "terraform_fmt" },
 				markdown = { "markdownlint" },
@@ -97,7 +98,7 @@ return {
 			default_format_opts = {
 				lsp_format = "fallback",
 			},
-			format_on_save = function(bufnr)
+			format_on_save = function()
 				-- Skip formatting with beancount LSP since it's broken
 				return {
 					timeout_ms = 500,
@@ -165,14 +166,6 @@ return {
 		"neovim/nvim-lspconfig",
 		dependencies = { "folke/snacks.nvim" },
 		config = function()
-			vim.lsp.config("pytest_lsp", {
-				cmd = { "pytest-language-server" },
-				filetypes = { "python" },
-				root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "pytest.ini", ".git" },
-			})
-
-			vim.lsp.enable("pytest_lsp")
-
 			-- Neovim 0.12 built-in LSP features
 			vim.lsp.codelens.enable(true)
 			-- Disabled: Neovim 0.12.1 bug causes "Invalid 'col': out of range" in inlay_hint.lua:362

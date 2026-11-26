@@ -6,7 +6,9 @@
     "workspace.library": [
         "$VIMRUNTIME/lua",
         "$VIMRUNTIME/lua/vim/lsp",
-        "${3rd}/luv/library"
+        "${3rd}/luv/library",
+        "~/.local/share/nvim/lazy/lazy.nvim/lua",
+        "~/.local/share/nvim/lazy/snacks.nvim/lua"
     ],
     "runtime.version": "LuaJIT"
 }

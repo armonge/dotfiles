@@ -1,3 +1,4 @@
+---@type LazySpec
 return {
 	{
 		"folke/which-key.nvim",
@@ -146,6 +147,11 @@ return {
 		opts = {},
 	},
 
+	{
+		"selimacerbas/mdkite.nvim",
+		dependencies = { "selimacerbas/kitehost.nvim" },
+		opts = {},
+	},
 	-- {
 	-- 	-- Make sure to set this up properly if you have lazy=true
 	-- 	"MeanderingProgrammer/render-markdown.nvim",

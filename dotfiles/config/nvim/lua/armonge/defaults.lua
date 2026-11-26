@@ -132,7 +132,7 @@ end, { nargs = 1 })
 -- Override gx to resolve relative paths against the current buffer's directory
 vim.keymap.set("n", "gx", function()
 	local word = vim.fn.expand("<cfile>")
-	local ok, err = vim.ui.open(word)
+	local ok = vim.ui.open(word)
 	if not ok or (ok.wait and ok:wait().code ~= 0) then
 		local buf_dir = vim.fn.expand("%:p:h")
 		local abs = buf_dir .. "/" .. word
@@ -143,7 +143,6 @@ vim.keymap.set("n", "gx", function()
 		end
 	end
 end, { desc = "Open file/URI under cursor (resolves relative paths)" })
-
 
 -- Folding {
 vim.opt.foldenable = true -- Auto fold code
