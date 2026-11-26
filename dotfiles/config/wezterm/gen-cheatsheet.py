@@ -4,6 +4,8 @@
 import re
 import subprocess
 import sys
+from typing import ClassVar
+
 from fpdf import FPDF
 
 # --- Parse wezterm show-keys output ---
@@ -93,9 +95,10 @@ COPY_MODE_NAMES = {
     "CopyMode(JumpReverse)": "Repeat last jump (reverse)",
 }
 
+
 def parse_show_keys():
     result = subprocess.run(
-        ["wezterm", "show-keys"], capture_output=True, text=True
+        ["wezterm", "show-keys"], capture_output=True, text=True, check=True
     )
     output = result.stdout
 
@@ -107,7 +110,7 @@ def parse_show_keys():
         if line.startswith("Leader:"):
             leader_line = line
             continue
-        if line.endswith("-" * 5) or line.endswith("-" * 10) or (
+        if line.endswith("-" * 5) or (
             line.strip() and all(c == "-" for c in line.strip())
         ):
             continue
@@ -347,7 +350,9 @@ def parse_mouse_line(line):
 
     mods = format_mods(mods_raw) if mods_raw else ""
 
-    click_label = {1: "Click", 2: "Double-click", 3: "Triple-click"}.get(streak, f"{streak}x click")
+    click_label = {1: "Click", 2: "Double-click", 3: "Triple-click"}.get(
+        streak, f"{streak}x click"
+    )
 
     if event_type == "Drag":
         click_label = "Drag"
@@ -368,16 +373,25 @@ def parse_mouse_line(line):
 # Pattern-based categorization on the raw action string
 ACTION_CATEGORIES = {
     "General": [
-        "ActivateCopyMode", "ActivateCommandPalette", "ShowLauncher",
-        "ToggleFullScreen", "ShowDebugOverlay", "Search(",
+        "ActivateCopyMode",
+        "ActivateCommandPalette",
+        "ShowLauncher",
+        "ToggleFullScreen",
+        "ShowDebugOverlay",
+        "Search(",
     ],
     "Tabs": [
-        "SpawnTab", "ActivateTab(", "ActivateTabRelative",
+        "SpawnTab",
+        "ActivateTab(",
+        "ActivateTabRelative",
         "MoveTabRelative",
     ],
     "Panes": [
-        "Split", "ActivatePaneDirection", "PaneSelect",
-        "TogglePaneZoomState", "AdjustPaneSize",
+        "Split",
+        "ActivatePaneDirection",
+        "PaneSelect",
+        "TogglePaneZoomState",
+        "AdjustPaneSize",
     ],
     "Scrolling": ["ScrollByLine", "ScrollByPage"],
     "Window": ["SpawnWindow"],
@@ -393,6 +407,7 @@ LAUNCHER_CATEGORIES = {
     "WORKSPACES": "General",
     "KEY_ASSIGNMENTS": "Leader Modes",
 }
+
 
 def categorize(action_raw, key_combo=""):
     # EmitEvent carries its own category
@@ -420,6 +435,7 @@ def categorize(action_raw, key_combo=""):
 
 # --- PDF generation ---
 
+
 class CheatsheetPDF(FPDF):
     BG = (26, 27, 38)
     SURFACE = (36, 40, 59)
@@ -441,7 +457,7 @@ class CheatsheetPDF(FPDF):
     KEY_W = 38
     GAP = 8
 
-    SECTION_COLORS = {
+    SECTION_COLORS: ClassVar[dict[str, tuple[int, int, int]]] = {
         "General": BLUE,
         "Quick Select": ORANGE,
         "Scrolling": TEAL,
@@ -502,9 +518,21 @@ class CheatsheetPDF(FPDF):
             self.cell(action_w, self.ROW_H, action)
             self.set_font("Helvetica", "I", 6)
             self.set_text_color(*self.DIM)
-            self.cell(self.COL_W - self.KEY_W - action_w, self.ROW_H, annotation, new_x="LMARGIN", new_y="NEXT")
+            self.cell(
+                self.COL_W - self.KEY_W - action_w,
+                self.ROW_H,
+                annotation,
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
         else:
-            self.cell(self.COL_W - self.KEY_W, self.ROW_H, action, new_x="LMARGIN", new_y="NEXT")
+            self.cell(
+                self.COL_W - self.KEY_W,
+                self.ROW_H,
+                action,
+                new_x="LMARGIN",
+                new_y="NEXT",
+            )
 
     def add_section(self, title, rows, x):
         if not rows:
@@ -573,29 +601,36 @@ def main():
             del categorized["Other"]
 
     # Parse key tables
-    copy_mode_rows = dedup_copy_mode([
-        parsed for line in sections.get("Key Table: copy_mode", [])
-        if (parsed := parse_key_line(line)) is not None
-    ])
+    copy_mode_rows = dedup_copy_mode(
+        [
+            parsed
+            for line in sections.get("Key Table: copy_mode", [])
+            if (parsed := parse_key_line(line)) is not None
+        ]
+    )
 
     search_mode_rows = [
-        parsed for line in sections.get("Key Table: search_mode", [])
+        parsed
+        for line in sections.get("Key Table: search_mode", [])
         if (parsed := parse_key_line(line)) is not None
     ]
 
     resize_font_rows = [
-        parsed for line in sections.get("Key Table: resize_font", [])
+        parsed
+        for line in sections.get("Key Table: resize_font", [])
         if (parsed := parse_key_line(line)) is not None
     ]
 
     resize_pane_rows = [
-        parsed for line in sections.get("Key Table: resize_pane", [])
+        parsed
+        for line in sections.get("Key Table: resize_pane", [])
         if (parsed := parse_key_line(line)) is not None
     ]
 
     # Parse mouse
     mouse_rows = [
-        parsed for line in sections.get("Mouse", [])
+        parsed
+        for line in sections.get("Mouse", [])
         if (parsed := parse_mouse_line(line)) is not None
     ]
 
@@ -650,7 +685,14 @@ def main():
     save_y = pdf.get_y()
 
     left_order = ["General", "Tabs", "Panes"]
-    right_order = ["Quick Select", "Scrolling", "Window", "Clipboard & Cursor", "Workspaces", "Leader Modes"]
+    right_order = [
+        "Quick Select",
+        "Scrolling",
+        "Window",
+        "Clipboard & Cursor",
+        "Workspaces",
+        "Leader Modes",
+    ]
 
     for cat in left_order:
         if cat in categorized:
@@ -682,7 +724,6 @@ def main():
 
         # Find activation keys for each mode from the default key table
         mode_activators = {}
-        all_default = categorized.get("General", []) + categorized.get("Leader Modes", [])
         for cat_rows in categorized.values():
             for key, action, _ in cat_rows:
                 if "Copy mode" in action:
@@ -725,7 +766,8 @@ def main():
         pdf.set_font("Helvetica", "I", 6)
         pdf.set_text_color(*pdf.SUBTEXT)
         pdf.cell(
-            0, 4,
+            0,
+            4,
             f"Generated from wezterm show-keys   |   Page {page}/{pdf.pages.__len__()}",
             align="C",
         )

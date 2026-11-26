@@ -101,7 +101,7 @@ cmd_open() {
 	if git -C "$root" show-ref --quiet --verify "refs/heads/$branch"; then
 		local_branch=$branch
 	else
-		remote=$branch          # origin/feat/x -> feat/x
+		remote=$branch # origin/feat/x -> feat/x
 		local_branch=${branch#*/}
 	fi
 
@@ -125,7 +125,7 @@ cmd_open() {
 		ln -s "$root/.envrc" "$path/.envrc"
 	fi
 
-	refresh_in_background   # the new worktree should show as existing next time
+	refresh_in_background # the new worktree should show as existing next time
 	echo "$path"
 }
 
@@ -133,13 +133,13 @@ cmd_open() {
 # ref-less directory aborting the whole listing, and slashed branch names.
 cmd_selftest() {
 	local tmp
-	tmp=$(cd "$(mktemp -d)" && pwd -P)   # git reports the resolved path
+	tmp=$(cd "$(mktemp -d)" && pwd -P) # git reports the resolved path
 	# expanding now is the point: $tmp is a local, gone by the time the trap fires
 	# shellcheck disable=SC2064
 	trap "rm -rf '$tmp'" EXIT
 	mkdir -p "$tmp/ws/loose-dir"
 	touch "$tmp/ws/loose-file"
-	git init -q "$tmp/ws/empty"                      # a repo with no refs at all
+	git init -q "$tmp/ws/empty" # a repo with no refs at all
 	git init -q "$tmp/ws/demo"
 	git -C "$tmp/ws/demo" -c user.email=t@t -c user.name=t -c commit.gpgsign=false \
 		commit -q --allow-empty -m init
@@ -172,24 +172,47 @@ cmd_selftest() {
 	check "remote-only branch listed" demo origin/feat/remote-only -
 	check "checked-out branch points at its worktree" demo "$head" "$tmp/ws/demo"
 	[[ $(grep -c . <<<"$out") == 3 ]] ||
-		{ echo "FAIL: local branch also listed as origin/..."; echo "$out"; exit 1; }
+		{
+			echo "FAIL: local branch also listed as origin/..."
+			echo "$out"
+			exit 1
+		}
 
 	# list serves the cache verbatim
-	[[ $(cmd_list) == "$out" ]] || { echo "FAIL: cache round-trip"; exit 1; }
+	[[ $(cmd_list) == "$out" ]] || {
+		echo "FAIL: cache round-trip"
+		exit 1
+	}
 
 	# tiering: worktree first, then plain local, then remote-only
 	[[ $(cut -f2 <<<"$out" | tr '\n' ' ') == "$head feat/local origin/feat/remote-only " ]] ||
-		{ echo "FAIL: wrong order"; echo "$out"; exit 1; }
+		{
+			echo "FAIL: wrong order"
+			echo "$out"
+			exit 1
+		}
 
 	# creating from a remote-only branch: tracks it, shares .envrc, is idempotent
 	local path
 	path=$(cmd_open demo origin/feat/remote-only 2>/dev/null)
-	[[ $path == "$tmp/ws/demo-feat-remote-only" ]] || { echo "FAIL: path $path"; exit 1; }
-	[[ -L $path/.envrc ]] || { echo "FAIL: .envrc not symlinked"; exit 1; }
+	[[ $path == "$tmp/ws/demo-feat-remote-only" ]] || {
+		echo "FAIL: path $path"
+		exit 1
+	}
+	[[ -L $path/.envrc ]] || {
+		echo "FAIL: .envrc not symlinked"
+		exit 1
+	}
 	[[ $(git -C "$path" rev-parse --abbrev-ref '@{upstream}') == origin/feat/remote-only ]] ||
-		{ echo "FAIL: not tracking the remote branch"; exit 1; }
+		{
+			echo "FAIL: not tracking the remote branch"
+			exit 1
+		}
 	[[ $(cmd_open demo feat/remote-only) == "$path" ]] ||
-		{ echo "FAIL: re-open did not resolve to the existing worktree"; exit 1; }
+		{
+			echo "FAIL: re-open did not resolve to the existing worktree"
+			exit 1
+		}
 
 	echo "selftest ok"
 }
