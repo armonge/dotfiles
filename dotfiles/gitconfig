@@ -8,6 +8,7 @@
   br = "!git branch --sort=creatordate --format=\"%(creatordate:short) %(refname:short)\" #"
   quote-string = "!read -r l; printf \\\"!; printf %s \"$l\" | sed 's/\\([\\\"]\\)/\\\\\\1/g'; printf \" #\\\"\\n\" #"
   quote-string-undo = "!read -r l; printf %s \"$l\" | sed 's/\\\\\\([\\\"]\\)/\\1/g'; printf \"\\n\" #"
+	diff-image = "!f() { cd -- \"${GIT_PREFIX:-.}\"; GIT_DIFF_IMAGE_ENABLED=1 git diff \"$@\"; }; f"
 
 [user]
   email = andres.monge@parcellab.com
@@ -19,13 +20,19 @@
   editor = nvim
   pager = delta
   whitespace = fix,-indent-with-non-tab,trailing-space,cr-at-eol
+	attributesfile = ~/.gitattributes
 
 [interactive]
   diffFilter = delta --color-only
 
 [delta]
   navigate = true
-  syntax-theme = tokyonight_night
+	syntax-theme = Monokai Extended
+	plus-style = "syntax #042804"
+	plus-emph-style = "syntax #0b470d"
+	minus-style = "#f8f8f2 #3c0302"
+	minus-emph-style = "#f8f8f2 #5b0604"
+	default-language = bash
 
 
 [merge]
@@ -98,3 +105,7 @@
 	driver = bd merge %A %O %L %R
 [spice "branchCreate"]
 	commit = false
+[spice "submit"]
+	draft = true
+[diff "image"]
+	command = ~/workspace/git-diff-image/git_diff_image
